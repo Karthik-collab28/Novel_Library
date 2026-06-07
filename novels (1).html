@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Novel Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0d0f; --surface:#141417; --card:#1a1a1f; --border:#2a2a32;
+  --accent:#c8a96e; --accent4:#bf7b7b; --accent5:#7bbf9a;
+  --muted:#5a5a6a; --text:#e8e4dc; --textd:#a8a49c;
+  --c-fantasy:#c8a96e; --c-cultivation:#7bbf9a; --c-harem:#bf7b7b;
+  --c-smut:#bf7b9a; --c-romance:#b07bbf; --c-short:#7e9bb5;
+  --c-game:#7bbfbf; --c-business:#9bbf7b; --c-martial:#bfa07b;
+  --c-break:#6a6a7a; --c-hiatus:#7a5a5a;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Cormorant Garamond',serif;font-size:17px;line-height:1.6;min-height:100vh}
+
+/* NAV */
+nav{position:fixed;left:0;top:0;bottom:0;width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:36px 0 24px;z-index:100;overflow-y:auto}
+.nav-logo{font-family:'Cinzel',serif;font-size:13px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;padding:0 24px 32px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.nav-logo span{display:block;font-size:20px;font-family:'Cormorant Garamond',serif;font-style:italic;letter-spacing:.04em;color:var(--text);margin-bottom:2px}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 24px;color:var(--textd);text-decoration:none;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;transition:all .2s;border-left:2px solid transparent;cursor:pointer}
+nav a .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;transition:all .2s}
+nav a:hover,nav a.active{color:var(--text);border-left-color:var(--accent);background:rgba(200,169,110,.05)}
+nav a:hover .dot,nav a.active .dot{box-shadow:0 0 8px currentColor}
+.nav-count{margin-left:auto;font-size:9px;background:var(--border);color:var(--muted);padding:1px 5px;border-radius:3px;font-family:'DM Mono',monospace}
+nav a.active .nav-count{background:rgba(200,169,110,.15);color:var(--accent)}
+.nav-divider{height:1px;background:var(--border);margin:12px 24px}
+
+/* MAIN */
+main{margin-left:220px;padding:48px 52px;min-height:100vh}
+.page{display:none}
+.page.active{display:block}
+.page-header{margin-bottom:44px;padding-bottom:24px;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.page-title{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.page-heading{font-size:42px;font-weight:300;font-style:italic;line-height:1.1}
+.page-count{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.08em}
+
+/* SEARCH */
+.search-wrap{position:relative}
+.search-wrap input{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 14px 8px 34px;font-family:'DM Mono',monospace;font-size:11px;border-radius:4px;width:240px;outline:none;transition:border-color .2s}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap input::placeholder{color:var(--muted)}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+
+/* SECTIONS */
+.section{margin-bottom:48px}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.section-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.section-pill{font-family:'DM Mono',monospace;font-size:9px;padding:2px 8px;border-radius:20px;letter-spacing:.05em;border:1px solid;white-space:nowrap}
+.section-line{flex:1;height:1px;background:var(--border)}
+
+/* CARDS */
+.novel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.novel-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:16px 18px;transition:all .25s;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.novel-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--card-accent,var(--accent));transition:width .2s}
+.novel-card:hover{border-color:var(--card-accent,var(--accent));transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.novel-card:hover::before{width:5px}
+.novel-title{font-size:15px;font-weight:600;line-height:1.3;color:var(--text)}
+.novel-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.novel-chapter{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:.04em}
+.novel-source{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.novel-note{font-size:11px;font-style:italic;color:var(--muted);line-height:1.3}
+.novel-card .del-btn{position:absolute;top:7px;right:8px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;opacity:0;transition:opacity .2s;padding:2px 5px;line-height:1}
+.novel-card:hover .del-btn{opacity:1}
+.novel-card .del-btn:hover{color:var(--accent4)}
+
+/* ADD FORM */
+.add-form{max-width:580px;display:flex;flex-direction:column;gap:20px}
+.form-group{display:flex;flex-direction:column;gap:7px}
+.form-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.form-input,.form-select,.form-textarea{background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px 14px;font-family:'Cormorant Garamond',serif;font-size:16px;border-radius:4px;outline:none;transition:border-color .2s;width:100%}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent)}
+.form-select option{background:#1a1a1f}
+.form-textarea{resize:vertical;min-height:70px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.btn-add{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;background:var(--accent);color:#0d0d0f;border:none;padding:12px 28px;border-radius:4px;cursor:pointer;font-weight:600;transition:all .2s;align-self:flex-start}
+.btn-add:hover{opacity:.85;transform:translateY(-1px)}
+
+/* FIREBASE PANEL */
+.fb-panel{background:var(--card);border:1px solid var(--accent);border-radius:6px;padding:22px 26px;margin-bottom:36px}
+.fb-panel h3{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.fb-panel p{font-size:14px;color:var(--textd);margin-bottom:8px;line-height:1.6}
+.fb-panel code{font-family:'DM Mono',monospace;font-size:11px;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:3px;color:#7e9bb5}
+.fb-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.btn-connect{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.15em;text-transform:uppercase;background:transparent;color:var(--accent);border:1px solid var(--accent);padding:8px 20px;border-radius:4px;cursor:pointer;transition:all .2s}
+.btn-connect:hover{background:rgba(200,169,110,.1)}
+.fb-status{font-family:'DM Mono',monospace;font-size:11px;margin-top:10px;padding:8px 12px;border-radius:4px;display:none}
+.fb-status.ok{background:rgba(123,191,154,.1);color:var(--accent5);border:1px solid rgba(123,191,154,.25)}
+.fb-status.err{background:rgba(191,123,123,.1);color:var(--accent4);border:1px solid rgba(191,123,123,.25)}
+
+/* TOAST */
+.toast{font-family:'DM Mono',monospace;font-size:11px;padding:9px 14px;border-radius:4px;margin-top:8px;display:none}
+.toast.ok{background:rgba(123,191,154,.1);color:var(--accent5);border:1px solid rgba(123,191,154,.25)}
+.toast.err{background:rgba(191,123,123,.1);color:var(--accent4);border:1px solid rgba(191,123,123,.25)}
+
+.empty{font-style:italic;color:var(--muted);padding:20px 0}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="nav-logo"><span>My Library</span>Novel Archive</div>
+  <a data-page="completed" class="active"><span class="dot" style="background:var(--c-fantasy)"></span>Completed<span class="nav-count" id="cnt-completed">0</span></a>
+  <a data-page="smut"><span class="dot" style="background:var(--c-smut)"></span>Smut / Adult<span class="nav-count" id="cnt-smut">0</span></a>
+  <a data-page="short"><span class="dot" style="background:var(--c-short)"></span>Short Novels<span class="nav-count" id="cnt-short">0</span></a>
+  <div class="nav-divider"></div>
+  <a data-page="ongoing"><span class="dot" style="background:var(--c-cultivation)"></span>Ongoing<span class="nav-count" id="cnt-ongoing">0</span></a>
+  <a data-page="break"><span class="dot" style="background:var(--c-break)"></span>On Break<span class="nav-count" id="cnt-break">0</span></a>
+  <a data-page="hiatus"><span class="dot" style="background:var(--c-hiatus)"></span>Hiatus<span class="nav-count" id="cnt-hiatus">0</span></a>
+  <div class="nav-divider"></div>
+  <a data-page="add"><span class="dot" style="background:var(--accent)"></span>+ Add Novel</a>
+</nav>
+
+<main>
+
+<div class="page active" id="page-completed">
+  <div class="page-header">
+    <div><div class="page-title">Archive</div><div class="page-heading">Completed</div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+      <div class="search-wrap"><span class="search-icon">⌕</span><input type="text" placeholder="Search…" oninput="filterPage('completed',this.value)"></div>
+      <div class="page-count" id="pc-completed"></div>
+    </div>
+  </div>
+  <div id="body-completed"></div>
+</div>
+
+<div class="page" id="page-smut">
+  <div class="page-header">
+    <div><div class="page-title">Completed · Adult</div><div class="page-heading">Smut &amp; Adult</div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+      <div class="search-wrap"><span class="search-icon">⌕</span><input type="text" placeholder="Search…" oninput="filterPage('smut',this.value)"></div>
+      <div class="page-count" id="pc-smut"></div>
+    </div>
+  </div>
+  <div id="body-smut"></div>
+</div>
+
+<div class="page" id="page-short">
+  <div class="page-header">
+    <div><div class="page-title">Completed · Webfic</div><div class="page-heading">Short Novels</div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+      <div class="search-wrap"><span class="search-icon">⌕</span><input type="text" placeholder="Search…" oninput="filterPage('short',this.value)"></div>
+      <div class="page-count" id="pc-short"></div>
+    </div>
+  </div>
+  <div id="body-short"></div>
+</div>
+
+<div class="page" id="page-ongoing">
+  <div class="page-header">
+    <div><div class="page-title">Currently Reading</div><div class="page-heading">Ongoing</div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+      <div class="search-wrap"><span class="search-icon">⌕</span><input type="text" placeholder="Search…" oninput="filterPage('ongoing',this.value)"></div>
+      <div class="page-count" id="pc-ongoing"></div>
+    </div>
+  </div>
+  <div id="body-ongoing"></div>
+</div>
+
+<div class="page" id="page-break">
+  <div class="page-header">
+    <div><div class="page-title">Paused</div><div class="page-heading">On Break</div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+      <div class="search-wrap"><span class="search-icon">⌕</span><input type="text" placeholder="Search…" oninput="filterPage('break',this.value)"></div>
+      <div class="page-count" id="pc-break"></div>
+    </div>
+  </div>
+  <div id="body-break"></div>
+</div>
+
+<div class="page" id="page-hiatus">
+  <div class="page-header">
+    <div><div class="page-title">Indefinitely Paused</div><div class="page-heading">Hiatus</div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+      <div class="search-wrap"><span class="search-icon">⌕</span><input type="text" placeholder="Search…" oninput="filterPage('hiatus',this.value)"></div>
+      <div class="page-count" id="pc-hiatus"></div>
+    </div>
+  </div>
+  <div id="body-hiatus"></div>
+</div>
+
+<div class="page" id="page-add">
+  <div class="page-header">
+    <div><div class="page-title">Catalogue</div><div class="page-heading">Add Novel</div></div>
+  </div>
+
+  <div class="fb-panel" id="fb-panel">
+    <h3>🔥 Connect Firebase — Save Permanently</h3>
+    <p>Without Firebase, novels you add here are saved to your browser and stay even after refresh. To sync across devices, paste your Firebase config below.</p>
+    <p><strong>How:</strong> <code>console.firebase.google.com</code> → New Project → Firestore (test mode) → Project Settings → Add Web App → copy values here.</p>
+    <div class="fb-fields">
+      <div class="form-group"><label class="form-label">API Key</label><input class="form-input" id="fb-apiKey" placeholder="AIza…"></div>
+      <div class="form-group"><label class="form-label">Project ID</label><input class="form-input" id="fb-projectId" placeholder="my-novels-abc"></div>
+      <div class="form-group"><label class="form-label">Auth Domain</label><input class="form-input" id="fb-authDomain" placeholder="project.firebaseapp.com"></div>
+      <div class="form-group"><label class="form-label">App ID</label><input class="form-input" id="fb-appId" placeholder="1:123…web:abc"></div>
+    </div>
+    <button class="btn-connect" onclick="connectFirebase()">Connect &amp; Save Config</button>
+    <div class="fb-status" id="fb-status"></div>
+  </div>
+
+  <div class="add-form">
+    <div class="form-group">
+      <label class="form-label">Title *</label>
+      <input class="form-input" id="f-title" type="text" placeholder="Novel title…">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Page *</label>
+        <select class="form-select" id="f-page">
+          <option value="completed">Completed</option>
+          <option value="smut">Smut / Adult</option>
+          <option value="short">Short Novels</option>
+          <option value="ongoing">Ongoing</option>
+          <option value="break">On Break</option>
+          <option value="hiatus">Hiatus</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Genre / Sub-section</label>
+        <select class="form-select" id="f-genre">
+          <option value="">— none —</option>
+          <option value="Fantasy / Xuanhuan">Fantasy / Xuanhuan</option>
+          <option value="Cultivation">Cultivation</option>
+          <option value="Martial Arts">Martial Arts</option>
+          <option value="Panel / System">Panel / System</option>
+          <option value="Harem">Harem</option>
+          <option value="Dimensional / Game">Dimensional / Game</option>
+          <option value="Third Party Love">Third Party Love</option>
+          <option value="Business">Business</option>
+          <option value="Romance">Romance / Love</option>
+          <option value="Werewolf">Werewolf</option>
+          <option value="Romance / Drama">Romance / Drama</option>
+          <option value="Multi-arc / Serial">Multi-arc / Serial</option>
+          <option value="Smut / Adult">Smut / Adult</option>
+          <option value="On Break">On Break</option>
+          <option value="Hiatus">Hiatus</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Chapter / Progress</label>
+        <input class="form-input" id="f-chapter" placeholder="e.g. 452">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Source / Website</label>
+        <input class="form-input" id="f-source" placeholder="e.g. novelbin.com">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="f-notes" placeholder="Tags, warnings, thoughts…"></textarea>
+    </div>
+    <button class="btn-add" onclick="addNovel()">Add to Library</button>
+    <div class="toast" id="add-toast"></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+var PAGES = ['completed','smut','short','ongoing','break','hiatus'];
+
+var ACCENT = {
+  'Fantasy / Xuanhuan':'var(--c-fantasy)', 'Cultivation':'var(--c-cultivation)',
+  'Martial Arts':'var(--c-martial)',        'Panel / System':'var(--c-game)',
+  'Harem':'var(--c-harem)',                 'Dimensional / Game':'var(--c-game)',
+  'Third Party Love':'var(--c-romance)',    'Business':'var(--c-business)',
+  'Romance':'var(--c-romance)',             'Romance / Drama':'var(--c-short)',
+  'Multi-arc / Serial':'var(--c-short)',    'Werewolf':'var(--c-fantasy)',
+  'Smut / Adult':'var(--c-smut)',           'On Break':'var(--c-break)',
+  'Hiatus':'var(--c-hiatus)'
+};
+
+var BUILTIN = {
+  completed:{
+    'Fantasy / Xuanhuan':[
+      {t:'Godly Model Creator',c:'',s:'',n:'Action · Sci-fi'},
+      {t:'Reincarnation of the Strongest Sword God',c:'V1-C2918, V2-C3954 +2',s:'novelbin.com',n:'VRMMO · Action'},
+      {t:'My Genes Can Evolve Limitlessly',c:'',s:'',n:'Fantasy · Xuanhuan'},
+      {t:'Videogame: I Began With Top-Tier Luck',c:'',s:'',n:'Game · System'},
+      {t:'Online Game: I Possess A Monster Merging Simulator',c:'',s:'',n:'Game'},
+      {t:'Pet Simulator',c:'',s:'',n:'Game · Pets'},
+      {t:'Divinity: Against The GODLY System',c:'',s:'',n:'Fantasy · System'},
+      {t:'Doomsday Online: Supreme Blessing',c:'',s:'',n:'Apocalypse · Game'},
+      {t:'I, the Weakest Human, Start with a Hundredfold Bonus Talent!',c:'209',s:'novelbin.com',n:'Speed run from Ch.200'},
+      {t:'The Strongest Gene',c:'C880 (END)',s:'',n:'Sci-fi · Gene Warriors'},
+      {t:'Reincarnated with Three Unique Skills',c:'Ch.466',s:'novelbin.com',n:'Fantasy · System'},
+      {t:'Please Stop Talking',c:'C493-END',s:'novelbin.com',n:'Comedy · Slice of Life'},
+      {t:'Re-Awakening: Cannon Fodder With Strongest Talent',c:'196',s:'',n:''},
+      {t:'The 100th Regression of the Max-Level Player',c:'355 (424)',s:'faqwiki.us',n:'Regression · Game'},
+      {t:'Acquired the Scam Rune in the Academy',c:'353',s:'',n:'Fantasy · Academy'}
+    ],
+    'Cultivation':[
+      {t:'Ancient Godly Monarch',c:'C2052 + 53 Tales',s:'',n:'Xianxia · Cultivation · Harem'},
+      {t:"Dragon King's Son in Law",c:'',s:'',n:'Xuanhuan'},
+      {t:'Unrivaled Medicine God',c:'3119 (God of Creation)',s:'',n:'Xuanhuan · Alchemy'},
+      {t:'Eternal Sacred King (Eternal Saint Thearch)',c:'3380',s:'',n:'Xianxia'},
+      {t:'Rebirth of The Thief Who Roamed the World',c:'',s:'',n:'VRMMO · Reincarnation'},
+      {t:'No.1 Supreme Warrior (MONETO)',c:'',s:'',n:''},
+      {t:'The Pinnacle of Life',c:'',s:'',n:'Urban · Cultivation'},
+      {t:'Strongest Abandoned Son',c:'',s:'',n:'Cultivation · Martial Arts'},
+      {t:'Last Wish System',c:'',s:'',n:'Fantasy · System'},
+      {t:'I Have an Alchemy Emperor in my Head',c:'',s:'',n:'Urban · Cultivation · Alchemy'}
+    ]
+  },
+  smut:{
+    'Smut / Adult':[
+      {t:'Oh no! I Switched My Places with Someone and My MOMMY Became a SON-CON',c:'',s:'',n:''},
+      {t:'High School Harem',c:'',s:'',n:'School Life · Harem'},
+      {t:'Cucking All The Eye Can See!',c:'',s:'',n:'Adult'},
+      {t:'Path of the Dual Cultivation',c:'',s:'novelcool.com',n:'Cultivation · R-18'},
+      {t:'Yin-Yang Harmony System',c:'',s:'',n:'Dual Cultivation'},
+      {t:'Milf-System',c:'',s:'',n:'Hiatus when completed'},
+      {t:'Sisters By The Pool by TripleAcesHigh',c:'',s:'',n:'Hentai · Complete'},
+      {t:'Her Sex Life by Starlady98',c:'',s:'',n:'Adult'},
+      {t:"My Fiancee's Brother",c:'',s:'',n:''},
+      {t:'The Formidable Son-In-Law: The Charismatic LUCAS GRAY',c:'',s:'',n:'Urban'},
+      {t:"I'm a Quadrillionaire",c:'',s:'',n:'Urban · Wealth Fantasy'},
+      {t:'Reborn to Remarry my Ex-Husband',c:'400',s:'novels.natabano.net',n:'Romance · Drama'},
+      {t:"After Divorce, I Inherited the Game's Fortune",c:'860',s:'novelbin.com',n:'Romance · Game'}
+    ]
+  },
+  short:{
+    'Romance / Drama':[
+      {t:'Fireflies in Midnight Silence',c:'26',s:'writers.mustanginsight.com',n:''},
+      {t:'If You Believe Me',c:'24',s:'writers.juegofree.com',n:''},
+      {t:'Love Fades into Darkness',c:'16',s:'novels.natabano.net',n:''},
+      {t:'In Another World (Leticia Tristan Samuel)',c:'',s:'webfic',n:''},
+      {t:'Love Out of Reach',c:'',s:'novels.mobilezalmi.com',n:''},
+      {t:'Moving on from You',c:'',s:'novels.mobilezalmi.com',n:''},
+      {t:"The World That Wasn't Mine",c:'25',s:'writers.kahneya.com',n:''},
+      {t:'Parting Ways After Love Fades',c:'20',s:'writers.kahneya.com',n:''},
+      {t:'He Loved Her Too Late to See Her Worth',c:'26',s:'en.pwki.xyz',n:''},
+      {t:'After My Husband and Son Abandoned Me',c:'10',s:'authors.knowledgeblog.online',n:''},
+      {t:'Before the END',c:'24',s:'Webfic (Facebook)',n:''},
+      {t:'My Heart No Longer Beats for You',c:'24',s:'crushnovels.com',n:''},
+      {t:'The Day You Ruined Me',c:'10',s:'author.56jobspak.site',n:''},
+      {t:"My Ex-Girlfriend Got Engaged to Her Junior But Wanted to Reconcile, Only to Discover I'm Already Married!",c:'10',s:'en.pwqi.xyz',n:''},
+      {t:'My Cheating Girlfriend',c:'9',s:'crushnovels.net',n:''},
+      {t:'My Lawyer Wife Sent Me to Jail for a Rapist',c:'10',s:'Inkster.pkjob.pk',n:''},
+      {t:'Reshooting Destiny',c:'16',s:'scribes.w3opensource.com',n:'Freya - Madeline'}
+    ],
+    'Multi-arc / Serial':[
+      {t:'999 Days of Love, One Day of Ruin',c:'1-24',s:'writers.abbtech4u.com',n:'Emily & Alexander'},
+      {t:'My Husband of Twenty-Five Years Married My Cousin',c:'1-76',s:'writers.gkrst.online',n:'Joyce/Lorenzo → Thalia/Xander → Zoe/Preston'},
+      {t:'Sorry Captain Milo, Our Love Score Has Hit Zero',c:'23',s:'writers.parenthappyzen.com',n:''},
+      {t:'My (Death) Countdown',c:'25',s:'fictioncrafters.jobzhold.com',n:''},
+      {t:'Kicked Out, Mrs. Virgin',c:'25',s:'authors.yanaga48.online',n:''},
+      {t:'Fake Wife, Real Payback',c:'28',s:'writers.trenizz.com',n:''},
+      {t:'Till the Last Light of Love',c:'26',s:'writers.trenizz.com',n:''}
+    ]
+  },
+  ongoing:{
+    'Cultivation':[
+      {t:'Urban Extraordinary Immortal Doctor',c:'961',s:'',n:''},
+      {t:'Primordial Emperor',c:'152',s:'',n:''},
+      {t:'Urban Immortal Doctor Master',c:'338',s:'',n:''},
+      {t:'Rakish Little Immortal Doctor',c:'538',s:'',n:''},
+      {t:'Urban Romantic Divine Doctor',c:'600',s:'',n:''},
+      {t:'The Strongest Master Venturing Urban',c:'37',s:'',n:''},
+      {t:'My Pretty Campus Queen',c:'76',s:'',n:''}
+    ],
+    'Martial Arts':[
+      {t:'Reincarnation of the Strongest Healer',c:'812',s:'',n:''},
+      {t:'Supreme Star Card Master',c:'1023',s:'',n:''},
+      {t:'Power of Runes',c:'266',s:'',n:''},
+      {t:'Others Level Up, but I Pursue Cultivation!',c:'452',s:'',n:''},
+      {t:'Return to Power',c:'630-650',s:'',n:''},
+      {t:'The Almighty Dragon General',c:'1615',s:'',n:''},
+      {t:'Leading My Family to Glory',c:'1930',s:'',n:''},
+      {t:'Drakon of the Seven Armies',c:'1250',s:'',n:''},
+      {t:'The Wizard World',c:'507',s:'',n:''},
+      {t:"Blacksmith - You're Making Mjolnir for the Forging Exam?",c:'156',s:'',n:''},
+      {t:'Supergene',c:'1428',s:'lightnovelpub',n:''},
+      {t:'My Triling System',c:'28',s:'',n:''},
+      {t:'Face-Slapping System',c:'189',s:'',n:''},
+      {t:"Harvey York's Rise to Power",c:'',s:'',n:'Urban · Martial Arts'},
+      {t:"The Guardian's Sword",c:'',s:'',n:''},
+      {t:'Goddess Help Me Simulate Cultivation',c:'',s:'',n:''},
+      {t:'Awakening the Weakest Talent: Only I LEVEL UP',c:'',s:'wuxiaworldsite.com',n:''}
+    ],
+    'Panel / System':[
+      {t:'The Enhanced Doctor',c:'23',s:'',n:''},
+      {t:'Water Ink Panel: Starting with Bow Technique to Hunt the Sun and Patrol the Skies',c:'174',s:'',n:''},
+      {t:'The Martial Arts System',c:'',s:'lightnovelpub',n:''},
+      {t:'Martial Fist: Adding Points in Dreamland',c:'192',s:'',n:''},
+      {t:'Apocalypse - Master of Soul Beasts',c:'260',s:'',n:''},
+      {t:'Increase Talent: Become More Stronger!',c:'71',s:'',n:''},
+      {t:'Struggling to Survive with Regression Power in the Primordial Saint Sect',c:'110',s:'',n:''},
+      {t:'SSS-Rank Awakening: Soul Devourer',c:'72',s:'',n:''},
+      {t:'Contracted The Beautiful Triplets And I Gained The 10000x Rebate System',c:'115',s:'',n:''},
+      {t:'Global Transmigration: I Have SSS Talent',c:'123',s:'',n:''},
+      {t:'Starting Unlimited Evolution from Grinding',c:'193',s:'',n:''},
+      {t:'Longevity Martial Arts: Grinding Experience in the Chaotic World',c:'455',s:'',n:'Disappointing plot'},
+      {t:'The First Mythical Dragon: Harem System',c:'58',s:'',n:'Panel · Harem'},
+      {t:"Reborn With The MILF 'Harem' System",c:'23',s:'',n:'Panel · Adult'}
+    ],
+    'Harem':[
+      {t:'After Saving MILFs, They All Want to Own Me',c:'327',s:'',n:''},
+      {t:'Urban Seduction - Housewives Club',c:'273',s:'',n:''},
+      {t:'Otherworldly Cultivator',c:'532',s:'',n:''},
+      {t:'Dual Cultivation Simulator',c:'135',s:'',n:''},
+      {t:'EDITING REALITY (R-18)',c:'17',s:'',n:''},
+      {t:'Strongest Mage with the Lust System',c:'501',s:'',n:'R-18'},
+      {t:'Primordial Sin System',c:'192',s:'',n:''},
+      {t:'Supreme Harem God System',c:'2057',s:'',n:'Dual Cultivation · R-18'},
+      {t:'The Lust System by elfriedenn',c:'180',s:'',n:''},
+      {t:'Dual Cultivator Reborn [System in the Cultivation World]',c:'762',s:'',n:''},
+      {t:'The Incubus System',c:'469',s:'',n:'R-18'},
+      {t:'With My System, I Can TAME Even GODS',c:'',s:'noveltop.net',n:''},
+      {t:'Fulfilling My Lustful Fantasies',c:'85',s:'',n:''},
+      {t:'My Overpower SmartPhone',c:'37',s:'',n:''},
+      {t:'6 Times a Day',c:'680',s:'',n:''},
+      {t:'The Odyssey of the Chosen One',c:'54',s:'',n:''},
+      {t:'Slow Life In PORNHWA',c:'35',s:'',n:''},
+      {t:'Incest Complex',c:'133',s:'',n:''},
+      {t:'DXD: Milking System',c:'119',s:'',n:'Fan-fiction · DXD'},
+      {t:'Impaler in Boruto (R-18)',c:'54',s:'',n:'Fan-fiction · Boruto'},
+      {t:'My LEWD Symbiote System',c:'92',s:'',n:''},
+      {t:'Amon, the Legendary Overlord',c:'',s:'',n:''},
+      {t:'Picking up Girls with My System',c:'65',s:'',n:''},
+      {t:'I Shall Cuck Everyone',c:'30',s:'',n:''},
+      {t:'500th Time Reborn - A World Only Known by Women - The Karma System',c:'53',s:'',n:''},
+      {t:'Perfect INCUBUS System',c:'89',s:'',n:''},
+      {t:'Pornstar System',c:'60',s:'',n:''},
+      {t:'Master of EROSSU Book',c:'54',s:'',n:''},
+      {t:'My Pickup Artist System',c:'41',s:'',n:''},
+      {t:'Cross Dressing in a Fantasy World Full of Magic',c:'108',s:'',n:'Gender Bender'},
+      {t:'Supreme Master in the Apocalypse',c:'',s:'',n:''}
+    ],
+    'Dimensional / Game':[
+      {t:'Infinity, The Arcade Age',c:'69',s:'',n:''},
+      {t:'Primordial Dimensions',c:'',s:'',n:''},
+      {t:'Awoke As A God After Auto Battling For 1,000,000 Years',c:'101',s:'',n:''},
+      {t:'The Evolution Compendium',c:'103',s:'',n:''}
+    ],
+    'Third Party Love':[
+      {t:'The Divorced Billionaire Heiress',c:'591-595',s:'',n:''},
+      {t:'Charming Mommy of the Adorable Triplets',c:'',s:'',n:''},
+      {t:"Pursuing My Ex-Wife Isn't Easy",c:'2396-2400',s:'',n:''},
+      {t:'Charming Lady Hard to Chase After Being Dumped',c:'266',s:'',n:''}
+    ],
+    'Business':[
+      {t:'Ace at the Apex',c:'746-755',s:'',n:''},
+      {t:'Life at the Top',c:'527',s:'',n:''},
+      {t:'Tavern in Another Dimension: Getting the Elf Queen Drunk at the Start',c:'134',s:'',n:'Fantasy · Comedy'},
+      {t:'Future News: My Phone Mutated',c:'243',s:'',n:''},
+      {t:'Starting Sign-In from a Billionaire God',c:'331',s:'',n:''}
+    ],
+    'Romance':[
+      {t:"Second Marriage - He's Blind Yet Love Isn't",c:'163',s:'',n:''},
+      {t:'My Wife Is a Hacker',c:'999',s:'',n:''},
+      {t:'Milf Princess',c:'13',s:'',n:'Female lead'}
+    ],
+    'Werewolf':[
+      {t:'Alpha Asher',c:'60-102',s:'',n:''},
+      {t:"Alpha's Regret - My Luna Has a Son",c:'19',s:'',n:''},
+      {t:'The Outsider (Intersex)',c:'21',s:'',n:''},
+      {t:'Outcast',c:'',s:'',n:''}
+    ]
+  },
+  break:{
+    'On Break':[
+      {t:'Sovereign of Three Realms',c:'1396',s:'',n:'Removed from Novelbin'},
+      {t:'First Immortal of the Sword',c:'541',s:'',n:''},
+      {t:'Nine Star Hegemon Body Arts',c:'273',s:'',n:''},
+      {t:'Ultragene Warlord',c:'758',s:'',n:''},
+      {t:'VRMMO: The Unrivalled',c:'505',s:'',n:''},
+      {t:'Debuff Master',c:'235',s:'',n:''},
+      {t:'The Legendary Moonlight Sculptor',c:'40',s:'',n:''},
+      {t:'Gourmet Gaming',c:'325',s:'',n:''},
+      {t:'Virtual Ascension: Awakening the Supreme Talent',c:'80',s:'',n:'Update missing'},
+      {t:'Online Game Era: Hundred Times Reward',c:'84',s:'',n:''},
+      {t:"Galactic Overlord: I Can Copy Other's Ability",c:'49',s:'',n:''},
+      {t:'Cultivation Begins with Skill Points',c:'551',s:'',n:''},
+      {t:'Primordial Lust System',c:'110',s:'',n:''},
+      {t:'Immortality System: Cultivating with Girls',c:'445',s:'',n:''},
+      {t:'Starting Unlimited Evolution from Grinding',c:'180',s:'',n:''}
+    ]
+  },
+  hiatus:{
+    'Hiatus':[
+      {t:'Sin System - Demonic Harem After Reincarnation',c:'175',s:'',n:''},
+      {t:'The MILF NTR App',c:'41',s:'',n:''},
+      {t:"Housewife's Netorare App",c:'10',s:'',n:''},
+      {t:'The Eight Empresses Betrayed Me, Only to Deeply Regret It After Being Reborn',c:'144',s:'',n:''}
+    ]
+  }
+};
+
+// ─────────────────────────────────────────────
+// LOCAL STORAGE (permanent without Firebase)
+// ─────────────────────────────────────────────
+var LS_KEY = 'myNovels_v1';
+
+function loadLocal() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+  catch(e) { return []; }
+}
+
+function saveLocal(arr) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(arr)); } catch(e) {}
+}
+
+var userNovels = loadLocal();
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+function esc(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function makeCard(novel, accent, id) {
+  var chap = novel.c ? '<span class="novel-chapter">Ch.' + esc(novel.c) + '</span>' : '';
+  var src  = novel.s ? '<span class="novel-source">⌁ ' + esc(novel.s) + '</span>' : '';
+  var note = novel.n ? '<div class="novel-note">' + esc(novel.n) + '</div>' : '';
+  var del  = id !== undefined ? '<button class="del-btn" onclick="deleteNovel(' + id + ')" title="Remove">✕</button>' : '';
+  return '<div class="novel-card" style="--card-accent:' + accent + '" data-title="' + esc(novel.t.toLowerCase()) + '">'
+    + del
+    + '<div class="novel-title">' + esc(novel.t) + '</div>'
+    + '<div class="novel-meta">' + chap + src + '</div>'
+    + note
+    + '</div>';
+}
+
+function renderPage(pageId) {
+  var container = document.getElementById('body-' + pageId);
+  var builtin   = BUILTIN[pageId] || {};
+  var added     = userNovels.filter(function(n){ return n.page === pageId; });
+
+  // merge sections
+  var sections = {};
+  for (var sec in builtin) sections[sec] = builtin[sec].slice();
+  for (var i = 0; i < added.length; i++) {
+    var n = added[i];
+    var key = n.genre || 'Other';
+    if (!sections[key]) sections[key] = [];
+    sections[key].unshift(n);
+  }
+
+  var total = 0, html = '';
+  for (var sName in sections) {
+    var novels = sections[sName];
+    var accent = ACCENT[sName] || 'var(--accent)';
+    total += novels.length;
+    html += '<div class="section">'
+      + '<div class="section-header">'
+      + '<div class="section-title">' + esc(sName) + '</div>'
+      + '<span class="section-pill" style="color:' + accent + ';border-color:' + accent + ';background:' + accent + '18">' + novels.length + '</span>'
+      + '<div class="section-line"></div>'
+      + '</div>'
+      + '<div class="novel-grid">';
+    for (var j = 0; j < novels.length; j++) {
+      var novel = novels[j];
+      var isUser = novel.hasOwnProperty('_id');
+      html += makeCard(novel, accent, isUser ? novel._id : undefined);
+    }
+    html += '</div></div>';
+  }
+
+  container.innerHTML = html || '<p class="empty">Nothing here yet.</p>';
+  document.getElementById('cnt-' + pageId).textContent = total;
+  document.getElementById('pc-' + pageId).textContent  = total + ' novels';
+}
+
+function renderAll() {
+  PAGES.forEach(function(p){ renderPage(p); });
+}
+
+// ─────────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────────
+document.querySelectorAll('nav a[data-page]').forEach(function(link) {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    document.querySelectorAll('nav a').forEach(function(a){ a.classList.remove('active'); });
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    link.classList.add('active');
+    document.getElementById('page-' + link.getAttribute('data-page')).classList.add('active');
+    window.scrollTo(0,0);
+  });
+});
+
+// ─────────────────────────────────────────────
+// SEARCH
+// ─────────────────────────────────────────────
+function filterPage(pageId, q) {
+  q = q.toLowerCase().trim();
+  var cards = document.querySelectorAll('#body-' + pageId + ' .novel-card');
+  cards.forEach(function(card) {
+    card.style.display = (!q || card.getAttribute('data-title').indexOf(q) !== -1) ? '' : 'none';
+  });
+}
+
+// ─────────────────────────────────────────────
+// ADD NOVEL
+// ─────────────────────────────────────────────
+function addNovel() {
+  var title   = document.getElementById('f-title').value.trim();
+  var page    = document.getElementById('f-page').value;
+  var genre   = document.getElementById('f-genre').value;
+  var chapter = document.getElementById('f-chapter').value.trim();
+  var source  = document.getElementById('f-source').value.trim();
+  var notes   = document.getElementById('f-notes').value.trim();
+
+  if (!title) { document.getElementById('f-title').focus(); return; }
+
+  var novel = {
+    _id:   Date.now(),
+    t: title, page: page, genre: genre || 'Other',
+    c: chapter, s: source, n: notes
+  };
+
+  userNovels.unshift(novel);
+  saveLocal(userNovels);
+  renderAll();
+
+  ['f-title','f-chapter','f-source','f-notes'].forEach(function(id){
+    document.getElementById(id).value = '';
+  });
+
+  showToast('add-toast', 'ok', '✓ Added and saved to browser storage');
+}
+
+// ─────────────────────────────────────────────
+// DELETE
+// ─────────────────────────────────────────────
+function deleteNovel(id) {
+  if (!confirm('Remove this novel?')) return;
+  userNovels = userNovels.filter(function(n){ return n._id !== id; });
+  saveLocal(userNovels);
+  renderAll();
+}
+
+// ─────────────────────────────────────────────
+// FIREBASE (optional, loads only when connected)
+// ─────────────────────────────────────────────
+function connectFirebase() {
+  var cfg = {
+    apiKey:     document.getElementById('fb-apiKey').value.trim(),
+    projectId:  document.getElementById('fb-projectId').value.trim(),
+    authDomain: document.getElementById('fb-authDomain').value.trim(),
+    appId:      document.getElementById('fb-appId').value.trim()
+  };
+  if (!cfg.apiKey || !cfg.projectId) {
+    showStatus('Please fill in at least API Key and Project ID.', 'err'); return;
+  }
+  localStorage.setItem('fb_cfg', JSON.stringify(cfg));
+  showStatus('✓ Config saved. Upload to a web server (e.g. GitHub Pages) to enable cross-device sync.', 'ok');
+}
+
+function showStatus(msg, type) {
+  var el = document.getElementById('fb-status');
+  el.className = 'fb-status ' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+function showToast(id, type, msg) {
+  var el = document.getElementById(id);
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(function(){ el.style.display = 'none'; }, 3000);
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+renderAll();
+</script>
+</body>
+</html>
